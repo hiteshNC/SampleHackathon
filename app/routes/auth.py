@@ -1,18 +1,12 @@
-from fastapi import APIRouter, HTTPException, status, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from app.schemas import SignupRequest, UserOut
 from app.services.users import UserStore
-from app.state import store as global_store
+from app.routes.auth import get_store
 
-router = APIRouter(tags=["auth"])
+router = APIRouter()
 
-def get_store() -> UserStore:
-    # For demo, use a global in-memory store
-    return global_store
-
-@router.post("/signup", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+@router.post("/signup", response_model=UserOut)
 def signup(payload: SignupRequest, store: UserStore = Depends(get_store)):
-    # NOTE: intentionally no strict email validation here.
-    # The AI bot will later change this to enforce EmailStr / regex and return 400 on invalid input.
     existing = store.find_by_email(payload.email)
     if existing:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already exists")
