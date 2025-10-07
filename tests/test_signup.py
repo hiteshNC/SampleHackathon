@@ -16,3 +16,9 @@ def test_signup_duplicate_email_conflict():
     assert r1.status_code == 201
     r2 = client.post("/signup", json=payload)
     assert r2.status_code == 409
+
+def test_signup_invalid_email_format():
+    payload = {"email": "invalid-email", "password": "secret123", "full_name": "Invalid"}
+    r = client.post("/signup", json=payload)
+    assert r.status_code == 400
+    assert r.json()["detail"][0]["msg"] == "value is not a valid email address"
