@@ -1,10 +1,9 @@
+from pydantic import BaseModel, Field, EmailStr
 from typing import Optional
-from datetime import datetime
-from pydantic import BaseModel, Field
 
 class SignupRequest(BaseModel):
-    # Intentionally 'str' instead of EmailStr for the demo.
-    email: str = Field(..., min_length=3)
+    # Changed to EmailStr for RFC 5322 validation
+    email: EmailStr
     password: str = Field(..., min_length=6)
     full_name: Optional[str] = None
 
